@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WeatherPro - Premium, dynamic, and accurate weather forecast application.">
+    <title>WeatherPro - Premium Weather App</title>
+    
+    <!-- External Libraries -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Animated background particles -->
+    <div class="bg-animation" id="bgAnimation">
+        <!-- Particles injected by JS -->
+    </div>
+
+    <!-- Full-screen loading overlay -->
+    <div class="loading-overlay hidden" id="loadingOverlay">
+        <div class="loader">
+            <i class="fas fa-sun loader-icon"></i>
+            <div class="loader-bar">
+                <div class="loader-bar-fill"></div>
+            </div>
+            <div class="loader-text">Fetching Weather Data...</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-cloud-sun-rain logo-icon"></i>
+                    <h1 class="app-title">WeatherPro</h1>
+                </div>
+                <p class="app-subtitle">Real-time worldwide forecast</p>
+            </div>
+            
+            <button class="theme-toggle" id="themeToggle" title="Toggle Dark/Light Mode">
+                <i class="fas fa-moon"></i>
+            </button>
+        </header>
+
+        <!-- Search Bar -->
+        <section class="search-section">
+            <div class="search-wrapper">
+                <div class="search-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" 
+                           class="search-input" 
+                           id="searchInput" 
+                           placeholder="Search city, region, or zip code..."
+                           autocomplete="off">
+                    <button class="search-btn" id="searchBtn">
+                        <span>Search</span>
+                    </button>
+                    <button class="location-btn" id="locationBtn" title="Use current GPS location">
+                        <i class="fas fa-location-crosshairs"></i>
+                    </button>
+                </div>
+                
+                <!-- Autocomplete Dropdown -->
+                <div class="search-dropdown hidden" id="searchDropdown">
+                    <!-- Populated by search.js -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Favorites Bar -->
+        <section class="favorites-section hidden" id="favoritesSection">
+            <div class="favorites-header">
+                <h3><i class="fas fa-star"></i> Saved Locations</h3>
+            </div>
+            <div class="favorites-list" id="favoritesList">
+                <!-- Populated by location.js -->
+            </div>
+        </section>
+
+        <!-- Backend Configuration Warning -->
+        <section class="api-key-warning hidden" id="apiKeyWarning">
+            <i class="fas fa-server"></i>
+            <h2>Backend Configuration Required</h2>
+            <p>Please ensure a valid WeatherAPI.com key is configured in <code>application.properties</code>.</p>
+        </section>
+
+        <!-- Error State -->
+        <section class="error-section hidden" id="errorSection">
+            <div class="error-card">
+                <i class="fas fa-triangle-exclamation error-icon" style="color: var(--error-color)"></i>
+                <h2 class="error-title" id="errorTitle">Oops!</h2>
+                <p class="error-message" id="errorMessage">Something went wrong.</p>
+                <button class="retry-btn" id="retryBtn">
+                    <i class="fas fa-rotate-right"></i> Try Again
+                </button>
+            </div>
+        </section>
+
+        <!-- Main Weather Dashboard -->
+        <main class="main-content hidden" id="mainContent">
+            
+            <!-- Left Column: Current Weather & Details -->
+            <div class="left-column">
+                <div class="current-weather-card">
+                    <div class="current-weather-header">
+                        <div>
+                            <h2 class="location-name" id="locName">--</h2>
+                            <div class="location-country" id="locCountry">--</div>
+                            <div class="current-datetime" id="currentDateTime">--</div>
+                        </div>
+                        <button class="favorite-btn" id="favoriteBtn" title="Toggle Favorite">
+                            <i class="far fa-star"></i>
+                        </button>
+                    </div>
+
+                    <div class="current-weather-body">
+                        <div class="weather-primary">
+                            <div class="weather-icon-container">
+                                <img src="" alt="Weather Icon" id="weatherIcon" class="weather-icon-img">
+                            </div>
+                            <div class="temperature-container">
+                                <span class="temperature" id="currentTemp">--</span>
+                                <span class="temp-unit">°C</span>
+                            </div>
+                        </div>
+                        <div class="weather-condition" id="weatherCondition">--</div>
+                        <div class="feels-like" id="feelsLike">--</div>
+                    </div>
+
+                    <div class="weather-details-grid">
+                        <div class="detail-card">
+                            <i class="fas fa-droplet detail-card-icon"></i>
+                            <span class="detail-card-label">Humidity</span>
+                            <span class="detail-card-value" id="detailHumidity">--</span>
+                        </div>
+                        <div class="detail-card">
+                            <i class="fas fa-wind detail-card-icon"></i>
+                            <span class="detail-card-label">Wind</span>
+                            <span class="detail-card-value" id="detailWind">--</span>
+                        </div>
+                        <div class="detail-card">
+                            <i class="fas fa-gauge-high detail-card-icon"></i>
+                            <span class="detail-card-label">Pressure</span>
+                            <span class="detail-card-value" id="detailPressure">--</span>
+                        </div>
+                        <div class="detail-card">
+                            <i class="fas fa-eye detail-card-icon"></i>
+                            <span class="detail-card-label">Visibility</span>
+                            <span class="detail-card-value" id="detailVisibility">--</span>
+                        </div>
+                        <div class="detail-card">
+                            <i class="fas fa-sun detail-card-icon"></i>
+                            <span class="detail-card-label">UV Index</span>
+                            <span class="detail-card-value" id="detailUV">--</span>
+                        </div>
+                        <div class="detail-card">
+                            <i class="fas fa-cloud-sun detail-card-icon" style="opacity:0"></i> <!-- Spacer icon -->
+                            <div style="display: flex; gap: 10px; width: 100%; justify-content: space-around;">
+                                <div>
+                                    <span class="detail-card-label">Sunrise</span>
+                                    <div class="detail-card-value" id="detailSunrise" style="font-size:0.8rem">--</div>
+                                </div>
+                                <div>
+                                    <span class="detail-card-label">Sunset</span>
+                                    <div class="detail-card-value" id="detailSunset" style="font-size:0.8rem">--</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Forecast & Chart -->
+            <div class="right-column">
+                
+                <!-- Hourly Forecast -->
+                <div class="hourly-section">
+                    <h3 class="section-title"><i class="far fa-clock"></i> Next 24 Hours</h3>
+                    <div class="hourly-scroll" id="hourlyScroll">
+                        <!-- Populated by forecast.js -->
+                    </div>
+                </div>
+
+                <!-- Temperature Chart -->
+                <div class="chart-section">
+                    <h3 class="section-title"><i class="fas fa-chart-line"></i> Temperature Trend</h3>
+                    <div class="chart-container">
+                        <canvas id="tempChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- 3-Day Forecast -->
+                <div class="daily-section">
+                    <h3 class="section-title"><i class="far fa-calendar-alt"></i> 3-Day Forecast</h3>
+                    <div class="daily-list" id="dailyList">
+                        <!-- Populated by forecast.js -->
+                    </div>
+                </div>
+
+            </div>
+        </main>
+        
+        <footer class="footer">
+            <p>Data provided by <a href="https://www.weatherapi.com/" target="_blank">WeatherAPI.com</a></p>
+            <p class="footer-hint">Press <kbd>/</kbd> to search</p>
+        </footer>
+    </div>
+
+    <!-- Inject Particles Script -->
+    <script>
+        // Generate background particles
+        const container = document.getElementById('bgAnimation');
+        for (let i = 0; i < 20; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.style.width = p.style.height = (Math.random() * 5 + 3) + 'px';
+            p.style.left = Math.random() * 100 + '%';
+            p.style.top = Math.random() * 100 + '%';
+            p.style.animationDelay = (Math.random() * 8) + 's';
+            p.style.animationDuration = (Math.random() * 6 + 4) + 's';
+            container.appendChild(p);
+        }
+    </script>
+
+    <!-- Modules -->
+    <script src="js/api.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/location.js"></script>
+    <script src="js/forecast.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

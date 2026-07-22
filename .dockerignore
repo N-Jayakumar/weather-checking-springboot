@@ -1,0 +1,12 @@
+.git
+.gitignore
+.dockerignore
+target/
+.idea/
+.vscode/
+*.iml
+*.log
+src/test/
+mvnw
+mvnw.cmd
+.mvn/
